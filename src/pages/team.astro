@@ -9,7 +9,7 @@ function roleClass(role?: string): string {
   const r = role.toLowerCase();
   if (r.includes('founder')) return 'org-role-founder';
   if (r.includes('mentor')) return 'org-role-mentor';
-  if (r.includes('social')) return 'org-role-social';
+  if (r.startsWith('head')) return 'org-role-head';
   return 'org-role-coordinator';
 }
 ---

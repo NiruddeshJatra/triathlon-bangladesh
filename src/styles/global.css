@@ -892,16 +892,17 @@ details[open] .fchev{transform:rotate(45deg);}
 }
 
 /* ─── Team page — org member cards ────────────────────────────────────────── */
-/* Role color tokens */
-.org-role-founder   { --role-color: var(--gold); }
-.org-role-mentor    { --role-color: var(--green-bright); }
-.org-role-coordinator { --role-color: var(--swim-blue); }
-.org-role-social    { --role-color: #A78BFA; }
+/* Role color tokens — text tone is lightened toward white so it stays legible on dark cards */
+.org-role-founder     { --role-color: var(--gold); }
+.org-role-mentor      { --role-color: #4CC777; }
+.org-role-head        { --role-color: #4DA3FF; }
+.org-role-coordinator { --role-color: #B79CFF; }
 
 .cmhm-org-team{padding-top:80px;padding-bottom:80px;}
 .org-team-grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
   gap:20px;
   max-width:1080px;
   margin:40px auto 0;
@@ -911,9 +912,11 @@ details[open] .fchev{transform:rotate(45deg);}
   position:relative;
   display:flex;
   flex-direction:column;
+  flex:0 0 calc((100% - 60px) / 4);
+  min-width:0;
   background:var(--bg-card);
-  border:1px solid rgba(255,255,255,.05);
-  border-radius:10px;
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:12px;
   overflow:hidden;
   transition:transform .25s, border-color .3s, box-shadow .3s;
 }
@@ -931,17 +934,26 @@ details[open] .fchev{transform:rotate(45deg);}
   box-shadow:0 24px 56px -18px color-mix(in oklab, var(--role-color, var(--gold)) 28%, transparent);
 }
 .org-member-photo{
+  position:relative;
   width:100%;
   aspect-ratio:3/4;
   overflow:hidden;
   flex-shrink:0;
+}
+.org-member-photo::after{
+  content:'';
+  position:absolute;
+  left:0; right:0; bottom:0;
+  height:40%;
+  background:linear-gradient(180deg, transparent, var(--bg-card));
+  pointer-events:none;
 }
 .org-member-photo img{
   width:100%;
   height:100%;
   object-fit:cover;
   object-position:50% 15%;
-  filter:grayscale(.25) brightness(.88);
+  filter:grayscale(.2) brightness(.92);
   transition:filter .4s, transform .55s cubic-bezier(.25,.46,.45,.94);
 }
 .org-member-card:hover .org-member-photo img{
@@ -949,35 +961,47 @@ details[open] .fchev{transform:rotate(45deg);}
   transform:scale(1.05);
 }
 .org-member-meta{
-  padding:14px 16px 18px;
-  background:linear-gradient(180deg, var(--bg-card), var(--bg-elev));
+  position:relative;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:10px;
+  padding:6px 16px 18px;
+  background:var(--bg-card);
 }
 .org-member-name{
   font-family:'Oswald',sans-serif;
-  font-size:16px;
+  font-size:17px;
   font-weight:600;
-  color:var(--text);
+  color:#fff;
   line-height:1.2;
-  letter-spacing:.02em;
+  letter-spacing:.03em;
   text-transform:uppercase;
+  overflow-wrap:anywhere;
 }
 .org-member-role{
-  display:inline-flex;
-  align-items:center;
-  margin-top:9px;
-  padding:4px 11px;
-  background:color-mix(in oklab, var(--role-color, var(--gold)) 12%, transparent);
-  border:1px solid color-mix(in oklab, var(--role-color, var(--gold)) 38%, transparent);
-  border-radius:20px;
+  display:block;
+  max-width:100%;
+  padding:6px 12px;
+  background:color-mix(in oklab, var(--role-color, var(--gold)) 16%, #0B1A12);
+  border:1px solid color-mix(in oklab, var(--role-color, var(--gold)) 55%, transparent);
+  border-left:3px solid var(--role-color, var(--gold));
+  border-radius:6px;
   font-family:'Oswald',sans-serif;
-  font-size:9.5px;
-  letter-spacing:.16em;
+  font-size:11.5px;
+  line-height:1.4;
+  letter-spacing:.08em;
   text-transform:uppercase;
-  color:var(--role-color, var(--gold));
+  color:color-mix(in oklab, var(--role-color, var(--gold)) 55%, #fff);
   font-weight:500;
-  white-space:nowrap;
+  white-space:normal;
+  overflow-wrap:break-word;
 }
 .org-member-bio{font-size:13px;color:var(--text-muted);margin-top:6px;line-height:1.5;}
+@media (max-width:900px){
+  .org-member-card{flex-basis:calc((100% - 40px) / 3);}
+}
 .team-page-cta{text-align:center;margin-top:48px;}
 
 /* ─── Terms page ─────────────────────────────────────────────────────────── */
@@ -1134,7 +1158,11 @@ details[open] .fchev{transform:rotate(45deg);}
 }
 @media (max-width:640px){
   .ev-card-grid{grid-template-columns:1fr;padding:0 20px;}
-  .org-team-grid{grid-template-columns:1fr 1fr;padding:0 16px;gap:14px;}
+  .org-team-grid{padding:0 14px;gap:12px;}
+  .org-member-card{flex-basis:calc((100% - 12px) / 2);}
+  .org-member-meta{padding:4px 12px 14px;gap:8px;}
+  .org-member-name{font-size:14px;}
+  .org-member-role{font-size:10.5px;letter-spacing:.05em;padding:5px 9px;}
   .terms-inner,.join-inner,.ev-detail-inner{padding:0 20px;}
   .join-roles{grid-template-columns:1fr;}
 }

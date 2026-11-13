@@ -703,13 +703,17 @@ export interface OrgMember {
 }
 
 export const orgTeam: OrgMember[] = [
-  { name: "Nesarul Hoque Suja",   role: "Founder Admin",       img: "/assets/team/team-suja.jpeg" },
-  { name: "Md. Abdul Matin",      role: "Founder Admin",       img: "/assets/team/team-matin.jpeg" },
-  { name: "Shamsud Douza Nayan",  role: "Mentor",              img: "/assets/team/team-douza.jpeg" },
-  { name: "Md. Shahidul Islam",   role: "Co-ordinator",        img: "/assets/team/team-shahid.jpeg" },
-  { name: "Mohammad Ziaul Haque", role: "Co-ordinator",        img: "/assets/team/team-zia.jpeg" },
-  { name: "Mahbubul Islam",       role: "Co-ordinator",        img: "/assets/team/team-mahbub.jpeg" },
-  { name: "Mohammad Wasir Salil", role: "Co-ordinator",        img: "/assets/team/team-wasir.jpeg" },
+  { name: "Nesarul Hoque Suja",   role: "Founder & Director",                         img: "/assets/team/team-suja.jpeg" },
+  { name: "Mohammad Abdul Matin", role: "Co-Founder & CEO",                           img: "/assets/team/team-matin.jpeg" },
+  { name: "Ziaul Hoque",          role: "Head of Management",                         img: "/assets/team/team-zia.jpeg" },
+  { name: "Md. Shahidul Islam",   role: "Head of Technical & Logistics",              img: "/assets/team/team-shahid.jpeg" },
+  { name: "Mahbubul Islam",       role: "Head of Finance & Procurement",              img: "/assets/team/team-mahbub.jpeg" },
+  { name: "Md Tarequl Islam",     role: "Head of Operation",                          img: "/assets/team/team-tarequl.jpg" },
+  { name: "Tasnuva Rahman",       role: "Head of Marketing & Sponsorship",            img: "/assets/team/team-tasnuva.jpg" },
+  { name: "Shahriar Hossain Shagor", role: "Head of Youth Sports Development & Partnership", img: "/assets/team/team-shagor.jpg" },
+  { name: "Mohammad Wasir Salil", role: "Event Co-ordinator",                         img: "/assets/team/team-wasir.jpeg" },
+  { name: "Asir Intesir Ali",     role: "Volunteer Co-ordinator",                     img: "/assets/team/team-asir.jpg" },
+  { name: "Shamsud Douza Nayan",  role: "Mentor",                                     img: "/assets/team/team-douza.jpeg" },
 ];
 
 // ─── Chattogram Duathlon 2026 — structured content ───────────────────────────
