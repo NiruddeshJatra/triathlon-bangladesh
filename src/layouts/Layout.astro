@@ -1,8 +1,8 @@
 ---
 import '../styles/global.css';
-import { event, getEventBySlug } from '../data/event';
+import { event, getEventBySlug, mirMeta } from '../data/event';
 
-const featuredEvent = getEventBySlug('duathlon-2026');
+const featuredEvent = getEventBySlug('mirsharai-coastal-marathon-2027');
 
 interface Props {
   title?: string;
@@ -59,9 +59,9 @@ const defaultJsonLdEvent = featuredEvent ? {
       "availability": featuredEvent.registrationOpen !== false ? "https://schema.org/InStock" : "https://schema.org/SoldOut"
     }
   } : {}),
-  "image": `${siteUrl}/og/duathlon-2026.jpg`,
+  "image": `${siteUrl}${mirMeta.ogImage}`,
   "description": description,
-  "sport": "Duathlon",
+  "sport": "Running",
   "url": siteUrl
 } : {
   "@context": "https://schema.org",

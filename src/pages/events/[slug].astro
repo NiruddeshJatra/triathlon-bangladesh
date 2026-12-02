@@ -1,37 +1,11 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
-import Hero from '../../components/Hero.astro';
-import QuickFacts from '../../components/QuickFacts.astro';
 import WheelDivider from '../../components/WheelDivider.astro';
-import Categories from '../../components/Categories.astro';
-import Schedule from '../../components/Schedule.astro';
-import TheCourse from '../../components/TheCourse.astro';
-import Entitlements from '../../components/Entitlements.astro';
-import Team from '../../components/Team.astro';
 import PartnersSlideshow from '../../components/PartnersSlideshow.astro';
-import FAQ from '../../components/FAQ.astro';
-import RegisterBand from '../../components/RegisterBand.astro';
 import Footer from '../../components/Footer.astro';
 import ScrollRoute from '../../islands/ScrollRoute';
 import WheelSpin from '../../islands/WheelSpin';
-import ChainringSpin from '../../islands/ChainringSpin';
-import DuaHero from '../../components/duathlon/DuaHero.astro';
-import DuaQuickFacts from '../../components/duathlon/DuaQuickFacts.astro';
-import DuaDistances from '../../components/duathlon/DuaDistances.astro';
-import DuaCategories from '../../components/duathlon/DuaCategories.astro';
-import DuaPrizes from '../../components/duathlon/DuaPrizes.astro';
-import DuaEntitlements from '../../components/duathlon/DuaEntitlements.astro';
-import DuaFacilities from '../../components/duathlon/DuaFacilities.astro';
-import DuaSchedule from '../../components/duathlon/DuaSchedule.astro';
-import DuaRules from '../../components/duathlon/DuaRules.astro';
-import DuaAmbassador from '../../components/duathlon/DuaAmbassador.astro';
-import DuaPacers from '../../components/duathlon/DuaPacers.astro';
-import DuaFAQ from '../../components/duathlon/DuaFAQ.astro';
-import DuaRegisterBand from '../../components/duathlon/DuaRegisterBand.astro';
-import DuaFooter from '../../components/duathlon/DuaFooter.astro';
-import GearDivider from '../../components/duathlon/GearDivider.astro';
-import DiagonalTape from '../../components/duathlon/DiagonalTape.astro';
 import MirHero from '../../components/mirsharai/MirHero.astro';
 import MirQuickFacts from '../../components/mirsharai/MirQuickFacts.astro';
 import MirCategories from '../../components/mirsharai/MirCategories.astro';
@@ -41,7 +15,7 @@ import MirEntitlements from '../../components/mirsharai/MirEntitlements.astro';
 import MirTeam from '../../components/mirsharai/MirTeam.astro';
 import MirFAQ from '../../components/mirsharai/MirFAQ.astro';
 import MirRegisterBand from '../../components/mirsharai/MirRegisterBand.astro';
-import { events, retiredEventSlugs, getEventBySlug, org, mirMeta, mirCategories, mirScrollPins, isMirRegistrationOpen } from '../../data/event';
+import { events, retiredEventSlugs, galleryPendingSlugs, getEventBySlug, org, mirMeta, mirCategories, mirScrollPins, isMirRegistrationOpen } from '../../data/event';
 
 export function getStaticPaths() {
   return [...events.map(e => e.slug), ...retiredEventSlugs].map(slug => ({ params: { slug } }));
@@ -54,62 +28,22 @@ if (!eventEntry) {
   return Astro.redirect('/');
 }
 
-const isFullEvent = eventEntry.status === 'current';
-const isDuathlon = eventEntry.slug === 'duathlon-2026';
+// Finished event with no gallery page yet — send old links to its archived live page.
+if (galleryPendingSlugs.includes(eventEntry.slug)) {
+  return Astro.redirect(`/archive/${eventEntry.slug}`);
+}
+
 const isMirsharai = eventEntry.slug === 'mirsharai-coastal-marathon-2027';
 
 const pageTitle = isMirsharai
   ? `${eventEntry.name} · 42.2K, 21.1K & 10K · Triathlon Bangladesh`
-  : isDuathlon
-  ? `${eventEntry.name} · 10K Run, 40K Bike, 5K Run · Triathlon Bangladesh`
   : `${eventEntry.name} · Triathlon Bangladesh`;
 const pageDesc = isMirsharai
   ? `${eventEntry.name} — full marathon (42.2K), half marathon (21.1K) and 10K run on ${eventEntry.dateDisplay} at ${eventEntry.location}. Registration opens ${mirMeta.registrationOpensDisplay}. Organised by Triathlon Bangladesh.`
-  : isDuathlon
-  ? `${eventEntry.name} — Olympic-distance duathlon (${eventEntry.dist}), ${eventEntry.dateDisplay}, ${eventEntry.location}. Entry ${eventEntry.regFee}. Registration open.`
   : eventEntry.summary;
-const pageImage = isDuathlon ? '/og/duathlon-2026.jpg' : isMirsharai ? mirMeta.ogImage : eventEntry.ogImage;
+const pageImage = isMirsharai ? mirMeta.ogImage : eventEntry.ogImage;
 
 const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://triathlonbangladesh.com';
-
-const regFeeDigits = eventEntry.regFee?.replace(/[^\d]/g, '');
-const offers = eventEntry.registerUrl ? {
-  "@type": "Offer",
-  "url": eventEntry.registerUrl,
-  ...(regFeeDigits ? { "price": regFeeDigits } : {}),
-  "priceCurrency": "BDT",
-  "availability": eventEntry.registrationOpen !== false ? "https://schema.org/InStock" : "https://schema.org/SoldOut"
-} : undefined;
-
-const duathlonJsonLd = eventEntry.slug === 'duathlon-2026' ? {
-  "@context": "https://schema.org",
-  "@type": "SportsEvent",
-  "name": eventEntry.name,
-  "startDate": eventEntry.date,
-  "eventStatus": "https://schema.org/EventScheduled",
-  "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-  "location": {
-    "@type": "Place",
-    "name": eventEntry.location,
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "Noman College Road",
-      "addressLocality": "Chattogram",
-      "addressRegion": "Chattogram Division",
-      "addressCountry": "BD"
-    }
-  },
-  "organizer": {
-    "@type": "Organization",
-    "name": org.name,
-    "url": siteUrl
-  },
-  ...(offers ? { "offers": offers } : {}),
-  "image": `${siteUrl}/og/duathlon-2026.jpg`,
-  "description": pageDesc,
-  "sport": "Duathlon",
-  "url": `${siteUrl}/events/${eventEntry.slug}`
-} : undefined;
 
 const mirsharaiJsonLd = isMirsharai ? {
   "@context": "https://schema.org",
@@ -154,8 +88,8 @@ const mirsharaiJsonLd = isMirsharai ? {
   "url": `${siteUrl}/events/${eventEntry.slug}`
 } : undefined;
 
-// Every other event page describes itself — without this, Layout's default (the featured duathlon) would be emitted.
-const genericJsonLd = !isDuathlon && !isMirsharai ? {
+// Every other event page describes itself — without this, Layout's default (the featured Mirsharai marathon) would be emitted.
+const genericJsonLd = !isMirsharai ? {
   "@context": "https://schema.org",
   "@type": eventEntry.eventType === 'program' ? "Event" : "SportsEvent",
   "name": eventEntry.name,
@@ -173,61 +107,12 @@ const genericJsonLd = !isDuathlon && !isMirsharai ? {
   "url": `${siteUrl}/events/${eventEntry.slug}`
 } : undefined;
 ---
-<Layout title={pageTitle} description={pageDesc} eventJsonLd={duathlonJsonLd ?? mirsharaiJsonLd ?? genericJsonLd} breadcrumbName={eventEntry.name} image={pageImage}>
-  {isFullEvent && <ScrollRoute client:visible />}
+<Layout title={pageTitle} description={pageDesc} eventJsonLd={mirsharaiJsonLd ?? genericJsonLd} breadcrumbName={eventEntry.name} image={pageImage}>
   {isMirsharai && <ScrollRoute pins={mirScrollPins} client:visible />}
-  {(isFullEvent || isMirsharai) && <WheelSpin client:idle />}
-  {isDuathlon && <ChainringSpin client:idle />}
+  {isMirsharai && <WheelSpin client:idle />}
   <Nav />
   <main>
-    {isFullEvent ? (
-      <>
-        <Hero />
-        <QuickFacts />
-        <WheelDivider label="THE DISTANCES" />
-        <Categories />
-        <Schedule />
-        <WheelDivider label="THE COURSE" />
-        <TheCourse />
-        <Entitlements />
-        <WheelDivider label="THE CREW" />
-        <Team />
-        {eventEntry.partners && eventEntry.partners.length > 0 && (
-          <PartnersSlideshow partners={eventEntry.partners} />
-        )}
-        <FAQ />
-        <WheelDivider label="REGISTER" />
-        <RegisterBand />
-      </>
-    ) : isDuathlon ? (
-      <div class="dua-page">
-        <DuaHero />
-        <DuaQuickFacts />
-        <DiagonalTape />
-        <GearDivider label="THE DISTANCES" />
-        <DuaDistances />
-        <GearDivider label="CATEGORIES" />
-        <DuaCategories />
-        <GearDivider label="PRIZE POOL" />
-        <DuaPrizes />
-        <GearDivider label="WHAT YOU GET" />
-        <DuaEntitlements />
-        <GearDivider label="RACE DAY" />
-        <DuaFacilities />
-        <GearDivider label="SCHEDULE" />
-        <DuaSchedule />
-        <DiagonalTape text="NON-DRAFTING · 12M DRAFT ZONE · 4HR CUT-OFF" />
-        <GearDivider label="RULES & STANDARDS" />
-        <DuaRules />
-        <GearDivider label="AMBASSADOR" />
-        <DuaAmbassador />
-        <GearDivider label="PACERS" />
-        <DuaPacers />
-        <GearDivider label="FAQ" />
-        <DuaFAQ />
-        <DuaRegisterBand />
-      </div>
-    ) : isMirsharai ? (
+    {isMirsharai ? (
       <>
         <MirHero />
         <MirQuickFacts />
@@ -329,5 +214,5 @@ const genericJsonLd = !isDuathlon && !isMirsharai ? {
       </div>
     )}
   </main>
-  {isDuathlon ? <DuaFooter /> : <Footer />}
+  <Footer />
 </Layout>

@@ -1,7 +1,7 @@
 ---
-import { getEventBySlug } from '../data/event';
+import { getEventBySlug, isMirRegistrationOpen } from '../data/event';
 
-const featuredEvent = getEventBySlug('duathlon-2026');
+const featuredEvent = getEventBySlug('mirsharai-coastal-marathon-2027');
 ---
 <nav class="cmhm-nav">
   <a href="/" class="cmhm-brand">
@@ -14,7 +14,7 @@ const featuredEvent = getEventBySlug('duathlon-2026');
     <a href="/team">Our Team</a>
     <a href="/join">Join Our Team</a>
     <a href="/terms">Terms</a>
-    {featuredEvent?.registerUrl && featuredEvent.registrationOpen !== false && <a class="cmhm-nav-cta" href={featuredEvent.registerUrl} target="_blank" rel="noopener noreferrer">Register</a>}
+    {featuredEvent?.registerUrl && isMirRegistrationOpen() && <a class="cmhm-nav-cta" href={featuredEvent.registerUrl} target="_blank" rel="noopener noreferrer">Register</a>}
   </div>
   <button id="nav-toggle" class="cmhm-nav-toggle"
           aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle menu">

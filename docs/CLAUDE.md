@@ -4,7 +4,7 @@ Read `AGENTS.md` (repo root) for the full working contract and scope rules. Read
 
 ## Project
 
-**Triathlon Bangladesh** — dark-premium multi-page Astro site. Brand homepage at `/`; per-event detail pages at `/events/[slug]`; static pages `/team`, `/terms`, `/join`. Current flagship event: Chattogram Duathlon 2026, 6 November 2026, Bakolia Stadium, Chattogram — registration open, own decorated page + skin at `/events/duathlon-2026` (see "Duathlon skin" below). Chatto Metro Half Marathon 2026 (21 August 2026) has ended; its `events[]` entry is now `status: 'previous'` with a photo archive at `/events/chatto-metro` (renders via the generic `[slug].astro` archive template, same as Kutubdia/Moheshkhali). Mirsharai Coastal Marathon 2027 (5 February 2027, registration opens 10 October 2026) has its own page at `/events/mirsharai-coastal-marathon-2027`, built on the Chatto Metro layout (see "Mirsharai page" below).
+**Triathlon Bangladesh** — dark-premium multi-page Astro site. Brand homepage at `/`; per-event detail pages at `/events/[slug]`; static pages `/team`, `/terms`, `/join`; archive of past live event pages at `/archive` (tabs) → `/archive/[slug]`. Current flagship event: Mirsharai Coastal Marathon 2027 (Nav "Events"/"Register", Footer race links and Layout's default JSON-LD all point at it). Chattogram Duathlon 2026 (6 November 2026) has ended: its decorated page + skin now lives at `/archive/duathlon-2026` (see "Duathlon skin" below); `/events/duathlon-2026` redirects there until its gallery page is built (`galleryPendingSlugs` in `event.ts`), and it is kept off the homepage. Chatto Metro Half Marathon 2026 (21 August 2026) has ended; its `events[]` entry is now `status: 'previous'` with a photo archive at `/events/chatto-metro` (renders via the generic `[slug].astro` archive template, same as Kutubdia/Moheshkhali); its live full page is at `/archive/chatto-metro`. Mirsharai Coastal Marathon 2027 (5 February 2027, registration opens 10 October 2026) has its own page at `/events/mirsharai-coastal-marathon-2027`, built on the Chatto Metro layout (see "Mirsharai page" below).
 
 ## Commands
 
@@ -21,21 +21,21 @@ npm run preview      # preview built output
 src/
 ├── components/
 │   ├── BrandHero.astro        # Homepage brand hero (`tb-hero`) — river SVG bg, org identity, wide shield logo. No countdown/event card (see DualEventFeature)
-│   ├── DualEventFeature.astro # Homepage — replaces old TwoRegisterCTAs+UpcomingEventsList. Two feature cards: duathlon (chartreuse) + Mirsharai Coastal Marathon (gold, `dual-cmhm` variant). No "Also on the calendar" strip (removed 2026-10-03)
+│   ├── DualEventFeature.astro # Homepage upcoming-event feature. One card now: Mirsharai Coastal Marathon (gold, `dual-cmhm` variant, `.dual-events-single` grid). Duathlon card removed 2026-12-02 (race over). No "Also on the calendar" strip (removed 2026-10-03)
 │   ├── PreviousEventsList.astro  # Card grid for previous events from events[]
 │   ├── CommunityInvolvement.astro  # Homepage section for community/rescue-partner events (eventType:'community')
 │   ├── OrgAbout.astro         # Org mission + pillars (homepage brand section)
 │   ├── PartnersSlideshow.astro   # Per-event partners — infinite marquee, prefers-reduced-motion honored
-│   ├── Hero.astro             # Event-detail hero (Chatto Metro full experience, used in [slug].astro only)
+│   ├── Hero.astro             # Chatto Metro live-page hero (used in archive/[slug].astro only)
 │   ├── QuickFacts.astro · Categories.astro · Schedule.astro  # Chatto Metro event detail sections
 │   ├── TheCourse.astro · Entitlements.astro · Team.astro     # Chatto Metro event detail sections
 │   ├── FAQ.astro · RegisterBand.astro                        # Chatto Metro event detail sections
-│   ├── Nav.astro              # Site nav — page-level links (Home, Events, Our Team, Join, Terms, Register). Events + Register point at the featured event via getEventBySlug('duathlon-2026'), not getCurrentEvent()
+│   ├── Nav.astro              # Site nav — page-level links (Home, Events, Our Team, Join, Terms, Register). Events + Register point at the featured event via getEventBySlug('mirsharai-coastal-marathon-2027'); Register gated by isMirRegistrationOpen()
 │   ├── WheelDivider.astro     # Gold ship's-wheel section divider (4 max per page; chainring is the duathlon-page equivalent, see below)
-│   ├── Footer.astro           # Site footer — links to /events/duathlon-2026 anchors (via getEventBySlug, mirrors Nav.astro) + page links
+│   ├── Footer.astro           # Site footer — links to Mirsharai page anchors (#race, #route, #schedule, #get, #faq; mirrors Nav.astro) + page links incl. "Archived" → /archive
 │   ├── mirsharai/             # Mirsharai Coastal Marathon 2027 page — Mir* copies of the Chatto Metro sections, same `cmhm-*` classes, data from `mir*` exports
 │   │   └── MirHero · MirQuickFacts · MirCategories · MirSchedule · MirCourse · MirEntitlements · MirTeam · MirFAQ · MirRegisterBand (.astro)
-│   └── duathlon/              # Chattogram Duathlon 2026 page — chartreuse skin, scoped via `.dua-page` wrapper, NOT used elsewhere
+│   └── duathlon/              # Chattogram Duathlon 2026 live page (now /archive/duathlon-2026) — chartreuse skin, scoped via `.dua-page` wrapper, NOT used elsewhere
 │       ├── Chainring.astro    # Toothed-cog SVG primitive (replaces ship's wheel on this page)
 │       ├── GearDivider.astro  # Section divider using Chainring — same slot as WheelDivider
 │       ├── RBRStrip.astro     # Run-Bike-Run proportional strip (10/40/5 km), used in hero + distances
@@ -49,7 +49,8 @@ src/
 │   └── event.ts               # SINGLE SOURCE OF TRUTH — all content. Exports: event, categories,
 │                              #   schedule, entitlements, team, pacers, sponsors, faq, about, medals,
 │                              #   org, events[], orgTeam[], chattoMetroPartners[], plus helpers:
-│                              #   getCurrentEvent(), getUpcomingEvents(), getPreviousEvents(), getCommunityEvents(), getEventBySlug()
+│                              #   getCurrentEvent(), getUpcomingEvents(), getPreviousEvents(), getCommunityEvents(), getEventBySlug(),
+│                              #   getArchivedEvents(); archivedEventSlugs (drives /archive), galleryPendingSlugs (off homepage, /events/<slug> → /archive/<slug>)
 │                              #   EventEntry fields: slug, name, eventType?('race'|'program'|'community'), status,
 │                              #   date, dateDisplay, location, tagline, registerUrl, registrationOpen?, heroPosition?, ogImage?,
 │                              #   facebookEvent?, regFee?, heroImage, gallery?[] (string or { src, portrait }), summary, runners?,
@@ -66,7 +67,10 @@ src/
 ├── pages/
 │   ├── index.astro            # Brand homepage: BrandHero → CTAs → UpcomingEvents → PreviousEvents → CommunityInvolvement → OrgAbout
 │   ├── events/
-│   │   └── [slug].astro       # Dynamic event detail — full rich layout for ALL events (hero, facts, CTAs, gallery)
+│   │   └── [slug].astro       # Dynamic event detail — Mirsharai full page + generic layout for all other events (hero, facts, CTAs, gallery)
+│   ├── archive/
+│   │   ├── index.astro        # /archive — tab row of past events (getArchivedEvents()), each linking to its live page
+│   │   └── [slug].astro       # /archive/<slug> — live event pages kept as they ran: duathlon-2026 (Dua* + DuaFooter) and chatto-metro (Chatto Metro sections)
 │   ├── team.astro             # Public org team page (uses orgTeam[] from event.ts)
 │   ├── terms.astro            # Draft T&C — CLIENT REVIEW markers inline
 │   └── join.astro             # Join Our Team — static, no form
@@ -109,7 +113,7 @@ public/
 | `MedalCarousel.tsx` | `client:visible` | Medal/jersey carousel with tabs |
 | `WheelSpin.tsx` | `client:idle` | Scroll-based rAF-throttled wheel rotation (4 max per page) |
 | `CountUp.tsx` | `client:visible` | Animated stat counters |
-| `ChainringCountdown.tsx` | `client:idle` | Duathlon-page hero countdown — same pattern as `CountdownRing.tsx` but chartreuse + chainring visual, `/events/duathlon-2026` only |
+| `ChainringCountdown.tsx` | `client:idle` | Duathlon-page hero countdown — same pattern as `CountdownRing.tsx` but chartreuse + chainring visual, `/archive/duathlon-2026` only |
 | `ChainringSpin.tsx` | `client:idle` | Scroll-based rotation for `.dua-divider` chainrings — duathlon-page equivalent of `WheelSpin.tsx` |
 | `DuaFAQAccordion.tsx` | `client:idle` | Duathlon FAQ — one-open-at-a-time accordion (unlike the CMHM FAQ's native `<details>`, which allows multiple open) |
 
@@ -119,7 +123,7 @@ public/
 - `eventType: 'community'` — events we participated in but did not organise (e.g. rescue partner roles). `getPreviousEvents()` excludes these; use `getCommunityEvents()` instead. Community events render via the standard non-current `[slug].astro` template.
 - `orgTeam[]` role field drives color-coded badge on `/team`. Role → CSS class: `Founder Admin`→`org-role-founder`, `Mentor`→`org-role-mentor`, `Co-ordinator`→`org-role-coordinator`, `Social Media Manager`→`org-role-social`. Each class sets `--role-color`.
 - New content shape: `org` (brand, includes `org.socials.facebook`), `events[]` (EventEntry — card-level data), `orgTeam[]` (OrgMember — /team page), `chattoMetroPartners[]` (Partner[]). All existing named exports retained for backward compat.
-- `src/layouts/Layout.astro` — do not touch SEO/meta unless asked. Canonical + `og:url` are **per-page** via `new URL(Astro.url.pathname, Astro.site)` — never hardcode to a single `siteUrl` (that canonicalizes every subpage to the homepage and drops them from Google's index). Accepts optional `eventJsonLd`/`breadcrumbName` props to override the default SportsEvent JSON-LD (used by `/events/duathlon-2026` — see `[slug].astro`); omit them to keep the default, which now describes the duathlon (via `getEventBySlug('duathlon-2026')`) since it's the featured event — not Chatto Metro, which is archived.
+- `src/layouts/Layout.astro` — do not touch SEO/meta unless asked. Canonical + `og:url` are **per-page** via `new URL(Astro.url.pathname, Astro.site)` — never hardcode to a single `siteUrl` (that canonicalizes every subpage to the homepage and drops them from Google's index). Accepts optional `eventJsonLd`/`breadcrumbName` props to override the default SportsEvent JSON-LD (used by every `/events/*` and `/archive/*` page); omit them to keep the default, which describes the featured Mirsharai marathon (via `getEventBySlug('mirsharai-coastal-marathon-2027')`).
 - Share image: pass `image="/og/<file>.jpg"` (1200×630) to `Layout`; it is emitted as an absolute URL for `og:image`/`twitter:image`. Never make it relative — crawlers ignore relative image URLs.
 - **Mirsharai page** — `[slug].astro` branch `isMirsharai` renders `src/components/mirsharai/Mir*` with the shared `cmhm-*` classes (only a few `mir-*` additions at the end of `global.css`). Register CTAs are gated by `isMirRegistrationOpen()` against `mirMeta.registrationOpensISO`, not by `EventEntry.registrationOpen`.
 - `EventEntry.registrationOpen` (default true when omitted) gates every Register CTA (Hero, RegisterBand, Categories, Nav, TwoRegisterCTAs, `[slug].astro`) — set `false` to render a "Registration Closed" state instead of adding ad-hoc conditionals per component.
@@ -130,5 +134,5 @@ public/
 - All animations require a `prefers-reduced-motion` static fallback
 - 4 wheel dividers maximum per page (homepage uses 3, event detail uses 4)
 - `ScrollRoute` island lives on event detail page only — not homepage
-- **Duathlon skin is fully scoped** — every duathlon-specific CSS rule lives under `.dua-page` / `dua-*` class names in `global.css`, and `[slug].astro` wraps the whole `duathlon-2026` branch in `<div class="dua-page">`. Never let `--chart`/`--chart-dim`/`--ink` tokens or `dua-*` classes leak onto the homepage or Chatto Metro page. Class names that collide with existing CMHM names were deliberately renamed (`cat-name`→`dcat-name`, `cat-cta`→`dcat-cta`, `fq`/`fnum`/`fchev`/`fa`→`dfq`/`dfnum`/`dfchev`/`dfa`) — do not rename them back, it restores a specificity collision.
+- **Duathlon skin is fully scoped** — every duathlon-specific CSS rule lives under `.dua-page` / `dua-*` class names in `global.css`, and `archive/[slug].astro` wraps the whole `duathlon-2026` branch in `<div class="dua-page">`. Never let `--chart`/`--chart-dim`/`--ink` tokens or `dua-*` classes leak onto the homepage or Chatto Metro page. Class names that collide with existing CMHM names were deliberately renamed (`cat-name`→`dcat-name`, `cat-cta`→`dcat-cta`, `fq`/`fnum`/`fchev`/`fa`→`dfq`/`dfnum`/`dfchev`/`dfa`) — do not rename them back, it restores a specificity collision.
 - Homepage wheel dividers: 2 (`TRACK RECORD`, `THE MISSION`) — the old `UPCOMING` divider was removed when `DualEventFeature` replaced `TwoRegisterCTAs`+`UpcomingEventsList` (the Fable dual-event section has no divider before it). Event detail page (Chatto Metro) still uses 4.

@@ -1,0 +1,33 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { getArchivedEvents } from '../../data/event';
+
+const archived = getArchivedEvents();
+---
+<Layout
+  title="Archived Event Pages · Triathlon Bangladesh"
+  description="Past Triathlon Bangladesh event pages, kept as they were while each event was live."
+>
+  <Nav />
+  <main>
+    <section class="cmhm-section arc-section">
+      <div class="cmhm-shead">
+        <div class="eyebrow">Archive</div>
+        <h1 class="stitle">Past event pages, <span class="acc">as they ran.</span></h1>
+        <p class="skicker">Each event's page as it was live while the event was running.</p>
+      </div>
+
+      <nav class="arc-tabs" aria-label="Archived events">
+        {archived.map((e) => (
+          <a class="arc-tab" href={`/archive/${e.slug}`}>
+            <span class="arc-tab-name">{e.name}</span>
+            <span class="arc-tab-date">{e.dateDisplay}</span>
+          </a>
+        ))}
+      </nav>
+    </section>
+  </main>
+  <Footer />
+</Layout>

@@ -437,24 +437,6 @@ export const mirPartners: Partner[] = [
 export const events: EventEntry[] = [
   // ── upcoming ─────────────────────────────────────────────────────────────
   {
-    slug: 'duathlon-2026',
-    name: 'Chattogram Duathlon 2026',
-    status: 'upcoming',
-    date: '2026-11-06',
-    dateDisplay: '6 November 2026',
-    location: 'Bakolia Stadium, Noman College Road, Chattogram',
-    tagline: 'Run. Ride. Run. Conquer Chattogram.',
-    registerUrl: 'https://register.triathlonbangladesh.com',
-    registrationOpen: true,
-    facebookEvent: 'https://www.facebook.com/events/1559539922251109',
-    regFee: '2,700 BDT',
-    heroImage: null,
-    gallery: [],
-    summary: 'Chattogram\'s first duathlon — Olympic distance. Run. Ride. Run. along the Karnaphuli. Registration open.',
-    dist: '10K Run · 40K Bike · 5K Run',
-    note: 'First duathlon in Chattogram, second in Bangladesh. Olympic distance. Categories: Open 18–39 (M/F), Masters 40+ (M/F).',
-  },
-  {
     slug: 'moheshkhali-2027',
     name: 'Moheshkhali Island Half Marathon 2027',
     status: 'upcoming',
@@ -487,6 +469,24 @@ export const events: EventEntry[] = [
   },
 
   // ── previous ─────────────────────────────────────────────────────────────
+  {
+    slug: 'duathlon-2026',
+    name: 'Chattogram Duathlon 2026',
+    status: 'previous',
+    date: '2026-11-06',
+    dateDisplay: '6 November 2026',
+    location: 'Bakolia Stadium, Noman College Road, Chattogram',
+    tagline: 'Run. Ride. Run. Conquer Chattogram.',
+    registerUrl: 'https://register.triathlonbangladesh.com',
+    registrationOpen: false,
+    facebookEvent: 'https://www.facebook.com/events/1559539922251109',
+    regFee: '2,700 BDT',
+    heroImage: null,
+    gallery: [],
+    summary: 'Chattogram\'s first duathlon — Olympic distance. Run. Ride. Run. along the Karnaphuli. Registration open.',
+    dist: '10K Run · 40K Bike · 5K Run',
+    note: 'First duathlon in Chattogram, second in Bangladesh. Olympic distance. Categories: Open 18–39 (M/F), Masters 40+ (M/F).',
+  },
   {
     slug: 'bootcamp-duathlon-2026',
     eventType: 'program',
@@ -1165,6 +1165,17 @@ export const mirFaq = [
 // Cancelled events whose URLs were once public — [slug].astro still generates these paths so they redirect to `/` in static builds too.
 export const retiredEventSlugs = ['chatto-metro-relay-2026', 'moheshkhali-ultra-2026'];
 
+// Finished events whose live event page is kept as it was, at /archive/<slug> (newest first).
+export const archivedEventSlugs = ['duathlon-2026', 'chatto-metro'];
+
+// Finished events whose /events/<slug> gallery page isn't built yet: kept off the homepage,
+// and /events/<slug> redirects to /archive/<slug> until the gallery lands.
+export const galleryPendingSlugs = ['duathlon-2026'];
+
+export function getArchivedEvents(): EventEntry[] {
+  return archivedEventSlugs.map(slug => events.find(e => e.slug === slug)!);
+}
+
 export function getCurrentEvent(): EventEntry | undefined {
   return events.find(e => e.status === 'current');
 }
@@ -1174,7 +1185,7 @@ export function getUpcomingEvents(): EventEntry[] {
 }
 
 export function getPreviousEvents(): EventEntry[] {
-  return events.filter(e => e.status === 'previous' && e.eventType !== 'community');
+  return events.filter(e => e.status === 'previous' && e.eventType !== 'community' && !galleryPendingSlugs.includes(e.slug));
 }
 
 export function getCommunityEvents(): EventEntry[] {

@@ -4,6 +4,18 @@ Most recent first.
 
 ---
 
+## 2026-12-02 — Duathlon over: Mirsharai featured, new /archive
+
+### What changed
+- **Duathlon retired from the front** — `duathlon-2026` is `status: 'previous'`, `registrationOpen: false`. Homepage feature section is now one card (Mirsharai; heading "Next start line ahead.", `.dual-events-single` grid); the duathlon card and its now-unused CSS (`.dual-dua`, `.dual-rbr`, `.dual-badge.open`, `tb-pulse`) are gone. Homepage meta description lists only Mirsharai. Hero scroll link reads "One race on the calendar" (`BrandHero.astro`).
+- **Featured event = Mirsharai** — Nav "Events" + "Register" (gated by `isMirRegistrationOpen()`), Footer race links (`#race`, `#route`, `#schedule`, `#get`, `#faq`) and Layout's default JSON-LD now point at `mirsharai-coastal-marathon-2027`.
+- **New `/archive` page** — Footer "More" column has an "Archived" link. `/archive` shows past events as a tab row (`archivedEventSlugs` in `event.ts`: duathlon, Chatto Metro); each tab opens `/archive/<slug>`, the event's page as it was live. The duathlon branch and the Chatto Metro full-page branch (the old `status === 'current'` layout — its components were unchanged since it was archived) moved out of `events/[slug].astro` into `archive/[slug].astro`.
+- **Duathlon gallery pending** — `galleryPendingSlugs = ['duathlon-2026']` keeps it out of the homepage Track Record and makes `/events/duathlon-2026` redirect to `/archive/duathlon-2026`. When the gallery is ready: add photos/`heroImage` to the entry and remove the slug from `galleryPendingSlugs`.
+
+### Open points
+- Archived duathlon page still shows its live "Register Now" buttons (Dua components don't read `registrationOpen`) and countdowns read 000.
+- Sitemap (`astro.config.mjs`, not touched) lists `/events/duathlon-2026` (now a redirect) and on Vercel does not list `/archive/<slug>`.
+
 ## 2026-10-11 — Duathlon: fee 2,700 BDT, medal + jersey reveals, ambassador
 
 ### What changed

@@ -95,6 +95,11 @@ Two intentionally distinct elements — do not merge them:
 - **Share images live in `public/og/`** (1200×630) and are always emitted as absolute URLs; default is the org logo card.
 - **`public/assets/` root holds only folders** — `events/<slug>/`, `team/`, `logos/`. Event-only merchandise and sponsor images go in that event's folder.
 
+## Locked Decisions (added 2026-12-02)
+
+- **Finished events keep their live page at `/archive/<slug>`** — `/archive` (linked as "Archived" in the footer) lists them as tabs; `archivedEventSlugs` in `event.ts` drives it. `/events/<slug>` stays the post-event gallery page. Currently archived: Chattogram Duathlon 2026, Chatto Metro Half Marathon 2026.
+- **Mirsharai Coastal Marathon 2027 is the featured event** — Nav, Footer and Layout default JSON-LD point at it; homepage shows only its card.
+
 ## Open Items (not yet decided)
 
 - ✅ **Flag-off time: 05:00 AM BST** — confirmed by race director (2026-06-01). `event.ts` value correct.
